@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rhyme Scheme Challenge</title>
+    <style>
+        :root {
+            --bg-glass: rgba(255, 255, 255, 0.45);
+            --border-glass: rgba(255, 255, 255, 0.4);
+            --text-dark: #2c3e50;
+            --primary: #6c5ce7;
+            --success: #00b894;
+            --wrong: #ff7675;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #a8c0ff, #fbc7d4);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+            color: var(--text-dark);
+            padding: 20px;
+        }
+
+        .game-container {
+            background: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 650px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            opacity: 0.8;
+        }
+
+        .score-box, .progress-box {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        /* Screen States */
+        .screen {
+            display: none;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        /* Instructions Styling */
+        .instruction-box {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: left;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .instruction-box h3 {
+            margin-bottom: 10px;
+            color: #4834d4;
+            font-size: 1.2rem;
+        }
+
+        .instruction-box p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .instruction-box ul {
+            padding-left: 20px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .divider {
+            height: 1px;
+            background: rgba(0, 0, 0, 0.1);
+            margin: 20px 0;
+        }
+
+        .poem-card {
+            background: rgba(255, 255, 255, 0.65);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 0 4px 10px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .poem-text {
+            font-family: "Georgia", serif;
+            font-size: 1.25rem;
+            line-height: 1.8;
+            font-style: italic;
+            white-space: pre-line;
+            display: inline-block;
+            text-align: left;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: 1px solid var(--border-glass);
+            padding: 15px 20px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            background: #ffffff;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.06);
+        }
+
+        .btn:active {
+            transform: translateY(-1px) scale(0.99);
+        }
+
+        .btn.correct {
+            background: var(--success) !important;
+            color: white !important;
+            border-color: var(--success);
+            animation: bounce 0.4s ease;
+        }
+
+        .btn.wrong {
+            background: var(--wrong) !important;
+            color: white !important;
+            border-color: var(--wrong);
+            animation: shake 0.4s ease;
+        }
+
+        .btn-start {
+            background: #6c5ce7;
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            margin-top: 10px;
+        }
+
+        .btn-start:hover {
+            background: #5b4cd8;
+            color: white;
+        }
+
+        .feedback {
+            height: 24px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-top: 15px;
+            transition: color 0.2s;
+        }
+
+        .results-screen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .results-screen p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <!-- Top Status Bar (Hidden on Start Screen) -->
+        <div class="header" id="statusBar" style="display: none;">
+            <div class="progress-box">Poem: <span id="currentCard">1</span>/20</div>
+            <div class="score-box">Score: <span id="score">0</span></div>
+        </div>
+
+        <!-- SCREEN 1: START & INSTRUCTIONS -->
+        <div id="startScreen" class="screen active">
+            <h2 style="font-size: 2.2rem; margin-bottom: 25px; font-weight: 800; letter-spacing: -0.5px;">Rhyme Scheme Challenge 🌟</h2>
+            
+            <div class="instruction-box">
+                <h3>📖 English Instructions</h3>
+                <p>Read each 4-line poem carefully and look at the rhyming words at the end of each line. Choose the correct rhyme scheme pattern (ABAB, ABBA, AABB, or ABCB) from the choices below.</p>
+                <ul>
+                    <li>You only have <strong>one attempt</strong> per question.</li>
+                    <li>There are 20 items in total.</li>
+                    <li><strong>Note:</strong> You can only take this quiz once! Choose carefully.</li>
+                </ul>
+
+                <div class="divider"></div>
+
+                <h3>🇵🇭 Mga Tagubilin (Tagalog)</h3>
+                <p>Basahing mabuti ang bawat tula at tingnan ang mga salitang magkakatunog sa dulo ng bawat linya. Piliin ang tamang pattern ng rhyme scheme (ABAB, ABBA, AABB, o ABCB) mula sa mga pagpipilian.</p>
+                <ul>
+                    <li>Mayroon ka lamang <strong>isang pagkakataon</strong> para sumagot sa bawat tanong.</li>
+                    <li>Mayroong 20 na tula sa kabuuan.</li>
+                    <li><strong>Paalala:</strong> Isang beses mo lang ito pwedeng sagutan! Pag-isipang mabuti ang sagot.</li>
+                </ul>
+            </div>
+
+            <button class="btn btn-start" onclick="startGame()">Start Challenge 🚀</button>
+        </div>
+
+        <!-- SCREEN 2: THE QUIZ -->
+        <div id="quizScreen" class="screen">
+            <div class="poem-card">
+                <div class="poem-text" id="poemDisplay">Loading poem...</div>
+            </div>
+
+            <div class="options-grid" id="optionsContainer">
+                <!-- Choices dynamically loaded here -->
+            </div>
+            
+            <div class="feedback" id="feedbackDisplay"></div>
+        </div>
+
+        <!-- SCREEN 3: RESULTS (NO REPLAY BUTTON) -->
+        <div id="resultsScreen" class="screen results-screen">
+            <h2>Challenge Completed! 🎉</h2>
+            <p>Your final score is <span id="finalScore" style="font-weight: bold; color: #6c5ce7;">0</span> out of 20.</p>
+            <p style="font-size: 1rem; opacity: 0.7; font-style: italic;">Thank you for participating. Your response has been locked.</p>
+        </div>
+    </div>
+
+    <script>
+        const dataset = [
+            { poem: "The gentle breeze begins to blow,\nAcross the fields of softest green.\nThe quiet river runs between,\nAnd silent shadows start to grow.", answer: "ABBA", choices: ["AABB", "ABAB", "ABBA", "ABCB"] },
+            { poem: "The stars are shining bright tonight,\nThey dance upon the open sea.\nThey fill the dark with silver light,\nAs happy as a soul can be.", answer: "ABAB", choices: ["ABAB", "ABBA", "AABB", "ABCB"] },
+            { poem: "Look at the sky so blue and bright,\nIt fills my heart with pure delight.\nThe warm sun shines down on the land,\nWhile walking slowly on the sand.", answer: "AABB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "High on the lonely mountain crest,\nThe wind is whispering a song.\nIt sings to put the day to rest,\nAnd carry peaceful thoughts along.", answer: "ABAB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The golden autumn leaves fall down,\nThey carpet all the forest floor.\nWinter is knocking at the door,\nAnd paints a chill across the town.", answer: "ABBA", choices: ["AABB", "ABBA", "ABAB", "ABCB"] },
+            { poem: "The tiny bird begins to sing,\nUpon a high and slender bough.\nHe welcomes in the early spring,\nWith sweet and happy music now.", answer: "ABAB", choices: ["ABAB", "ABBA", "AABB", "ABCB"] },
+            { poem: "Rain drops falling from the sky,\nMaking all the flowers grow.\nClouds are drifting up so high,\nStreams of water start to flow.", answer: "ABAB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The fire burns with steady spark,\nAnd keeps the chilly room so warm.\nOutside there rolls a heavy storm,\nThat rages through the freezing dark.", answer: "ABBA", choices: ["AABB", "ABAB", "ABBA", "ABCB"] },
+            { poem: "The ocean waves roll to the shore,\nThey crash against the heavy rocks.\nThe grand clock ticks away the hour,\nTime passes by with gentle knocks.", answer: "ABAB", choices: ["AABB", "ABAB", "ABBA", "ABCB"] },
+            { poem: "He climbed the hill to see the view,\nThe world was wide and very grand.\nHe held the map within his hand,\nAnd wondered at the things he knew.", answer: "ABBA", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "Summer brings the glowing sun,\nTime for everyone to play.\nLots of outdoor games and fun,\nAll throughout the happy day.", answer: "ABAB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The velvet cat sleeps on the chair,\nShe dreams of mice and warm sweet milk.\nHer coat is soft as shining silk,\nWithout a single straying hair.", answer: "ABBA", choices: ["AABB", "ABBA", "ABAB", "ABCB"] },
+            { poem: "The kitchen clock began to chime,\nIt woke the baby from his rest.\nMother held him to her breast,\nAnd sang a song of olden time.", answer: "ABBA", choices: ["ABBA", "ABAB", "AABB", "ABCB"] },
+            { poem: "We walked along the garden path,\nTo see the red rose in its bloom.\nIt chased away the winter gloom,\nAnd cooled the summer's burning wrath.", answer: "ABBA", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The moon is like a silver boat,\nFloating on a sea of stars.\nPast the planet known as Mars,\nIn the quiet sky afloat.", answer: "ABBA", choices: ["AABB", "ABAB", "ABBA", "ABCB"] },
+            { poem: "The busy bees fly to and fro,\nThey gather nectar from the rose.\nWherever summer greeting goes,\nThe sweetest flowers start to grow.", answer: "ABBA", choices: ["ABAB", "ABBA", "AABB", "ABCB"] },
+            { poem: "The winter night is cold and long,\nThe snow is falling white and deep.\nThe freezing wind sings out a song,\nTo lull the quiet earth to sleep.", answer: "ABAB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The morning sun begins to rise,\nAnd brings the start of brand new days.\nIt clears the shadows from our eyes,\nWith warm and golden shining rays.", answer: "ABAB", choices: ["AABB", "ABAB", "ABBA", "ABCB"] },
+            { poem: "The ocean is a deep dark blue,\nIt holds a world of secrets old.\nWith stories that are seldom told,\nAnd treasures hidden out of view.", answer: "ABBA", choices: ["ABAB", "AABB", "ABBA", "ABCB"] },
+            { poem: "The shadows lengthen on the wall,\nThe evening shadows start to fall.\nThe stars appear up in the height,\nTo guard us through the quiet night.", answer: "AABB", choices: ["ABAB", "AABB", "ABBA", "ABCB"] }
+        ];
+
+        let currentIndex = 0;
+        let score = 0;
+        let acceptsInput = true;
+
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        function startGame() {
+            document.getElementById('statusBar').style.display = 'flex';
+            showScreen('quizScreen');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            acceptsInput = true;
+            document.getElementById("feedbackDisplay").textContent = "";
+            
+            document.getElementById("currentCard").textContent = currentIndex + 1;
+            const currentData = dataset[currentIndex];
+            
+            document.getElementById("poemDisplay").textContent = currentData.poem;
+            const container = document.getElementById("optionsContainer");
+            container.innerHTML = "";
+
+            currentData.choices.forEach(choice => {
+                const button = document.createElement("button");
+                button.className = "btn";
+                button.textContent = choice;
+                button.onclick = () => checkAnswer(button, choice);
+                container.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedButton, choice) {
+            if (!acceptsInput) return;
+            acceptsInput = false;
+
+            const correctAnswer = dataset[currentIndex].answer;
+            const feedback = document.getElementById("feedbackDisplay");
+
+            if (choice === correctAnswer) {
+                selectedButton.classList.add("correct");
+                feedback.textContent = "✨ Splendid! Correct! ✨";
+                feedback.style.color = "var(--success)";
+                score++;
+                document.getElementById("score").textContent = score;
+            } else {
+                selectedButton.classList.add("wrong");
+                feedback.textContent = `Oops! The correct scheme was ${correctAnswer}.`;
+                feedback.style.color = "var(--wrong)";
+                
+                Array.from(document.getElementById("optionsContainer").children).forEach(btn => {
+                    if (btn.textContent === correctAnswer) {
+                        btn.classList.add("correct");
+                    }
+                });
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < dataset.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }, 1800);
+        }
+
+        function showResults() {
+            document.getElementById('statusBar').style.display = 'none';
+            showScreen('resultsScreen');
+            document.getElementById("finalScore").textContent = score;
+        }
+    </script>
+</body>
+</html>
